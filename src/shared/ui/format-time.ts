@@ -18,8 +18,9 @@ export function formatTime(params: {
   timestamp: number;
   now: number;
   timeZone: string;
+  compact?: boolean;
 }): string {
-  const { timestamp, now, timeZone } = params;
+  const { timestamp, now, timeZone, compact } = params;
   const calendar = new Intl.DateTimeFormat(LOCALE, {
     year: "numeric",
     month: "numeric",
@@ -34,10 +35,20 @@ export function formatTime(params: {
   const elapsed =
     localDay({ calendar, timestamp: now }) - localDay({ calendar, timestamp });
   if (elapsed === 0) {
-    return `aujourd’hui à ${hour}`;
+    return compact ? hour : `aujourd’hui à ${hour}`;
   }
   if (elapsed === DAY_MS) {
-    return `hier à ${hour}`;
+    return compact ? `Hier, ${hour}` : `hier à ${hour}`;
+  }
+  if (compact) {
+    const year = new Intl.DateTimeFormat(LOCALE, { year: "numeric", timeZone });
+    const date = new Intl.DateTimeFormat(LOCALE, {
+      day: "numeric",
+      month: "short",
+      year: year.format(timestamp) === year.format(now) ? undefined : "numeric",
+      timeZone,
+    });
+    return `${date.format(timestamp)}, ${hour}`;
   }
   const date = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long", timeZone });
   return `le ${date.format(timestamp)} à ${hour}`;

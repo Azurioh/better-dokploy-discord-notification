@@ -49,7 +49,17 @@ Open **Destinations** and choose **Ajouter un salon**. In Discord, edit the chan
 
 Use **Envoyer un test** to check a saved destination. If Discord refuses the address, use **Modifier** to enter a replacement. A blank address keeps the existing webhook.
 
-Set `SENDING_PAUSED=true` to pause outbound Discord requests and leave incoming notifications unprocessed until sending resumes.
+## Route notifications with rules
+
+Open **Règles** to create, edit, activate, or delete a rule. Choose the events and situations to send, add optional conditions, and select the channels and mentions. The editor previews the Discord message and shows which of the last ten Dokploy messages match the draft's event and conditions. Relay-detected situations are excluded from that count. Use **Envoyer un test** to check the draft in its selected channels. The test shows mentions without notifying anyone and does not appear in activity.
+
+Select **Choisir un salon par défaut** to forward a message when no active rule matches. Choose **Aucun** to keep unmatched messages without forwarding them.
+
+## Follow activity
+
+Open **Activité** to see incoming Dokploy notifications and the state of their Discord deliveries. **Échecs** shows messages with a failed Discord delivery. Open a message to see its deliveries, the payload stored for each channel, and the original Dokploy notification. Use **Renvoyer** beside a failed delivery to queue the stored payload again. The failure remains visible while the retry is in progress. If the recipient changed, Relais asks you to confirm the new channel. If Discord refused the webhook address, use **Remplacer l’adresse** to open the destinations page.
+
+Set `SENDING_PAUSED=true` to pause outbound Discord requests and leave incoming notifications unprocessed until sending resumes. While paused, **Abandonner les envois en attente** in **Activité** discards queued deliveries and unprocessed notifications.
 
 ## Delivery guarantees
 

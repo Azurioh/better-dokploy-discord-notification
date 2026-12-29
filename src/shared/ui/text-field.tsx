@@ -4,14 +4,18 @@ type Props = Omit<ComponentProps<"input">, "id"> & {
   id: string;
   label: string;
   error?: string;
+  hideLabel?: boolean;
 };
 
 /** Renders a labeled input and links any validation error to it. */
-export function TextField({ id, label, error, ...props }: Props) {
+export function TextField({ id, label, error, hideLabel, ...props }: Props) {
   const errorId = `${id}-error`;
   return (
     <div className="flex min-w-0 flex-col gap-f5">
-      <label className="text-[15px]/[23px] font-semibold" htmlFor={id}>
+      <label
+        className={hideLabel ? "sr-only" : "text-[15px]/[23px] font-semibold"}
+        htmlFor={id}
+      >
         {label}
       </label>
       <input

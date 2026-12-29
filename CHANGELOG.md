@@ -16,8 +16,11 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Discord destination management with encrypted webhook tokens, direct tests, and delivery status.
 - A directory for Discord users and roles, with rule usage counts and protected deletion.
 - Transactional rule storage, routing, and default destinations.
+- A rule list and editor with live Discord preview, recent matches, fallback channel settings, and ping-free test sends.
 - A durable Discord delivery queue with bounded retries, shared rate limits, and explicit resends.
 - Late backup alerts with an observation window that resets after a relay outage.
+- Activity history with delivery results, recent failure alerts, and a failures filter.
+- Message details with per-channel previews, original Dokploy notifications, and manual resends.
 
 ### Changed
 
