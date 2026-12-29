@@ -14,6 +14,7 @@ it("normalizes the public origin and applies defaults", () => {
     DATA_DIR: "./data",
     TZ: "Europe/Paris",
     PORT: 3000,
+    SENDING_PAUSED: false,
   });
 });
 
