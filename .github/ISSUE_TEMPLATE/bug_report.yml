@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a problem you can reproduce in Relais.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste webhook URLs or your Relais address. Replace sensitive values before sharing logs.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Describe what you did and include the commit you tested.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
