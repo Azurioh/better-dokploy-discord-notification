@@ -1,0 +1,36 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!.*",
+      "!!dist",
+      "!!src/routeTree.gen.ts",
+      "!!coverage",
+      "!!playwright-report",
+      "!!test-results"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
+      },
+      "style": {
+        "useBlockStatements": "error"
+      },
+      "suspicious": {
+        "noExplicitAny": "error"
+      }
+    }
+  }
+}

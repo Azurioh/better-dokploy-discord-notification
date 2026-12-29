@@ -1,0 +1,17 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!vite.config.ts
+!src/
+!src/**
+src/routeTree.gen.ts
+**/*.test.*
+**/*.spec.*
+**/.env*
+**/*.db*
+**/*.sqlite*
+**/data/
+**/node_modules/
+**/.DS_Store
