@@ -1,6 +1,6 @@
 # Relais
 
-Relais is a self-hosted project for relaying Dokploy notifications to Discord. The current build provides password access, a French settings page for light, dark and automatic appearance, a SQLite health check, and durable intake of Dokploy notifications. Notification processing is still in development.
+Relais is a self-hosted project for relaying Dokploy notifications to Discord. The current build provides password access, a French settings page for light, dark and automatic appearance, a SQLite health check, and durable intake of Dokploy notifications. Owners can configure and test Discord destinations. Automatic forwarding is still in development.
 
 ## Getting started
 
@@ -42,6 +42,12 @@ With a reverse proxy, configure it to append the client address as the final ent
 Use the exact address so Dokploy can post without a redirect. Optionally, when both services run on the same server and share the Dokploy network, use `http://<service name>:3000/api/webhooks/dokploy/<secret>`. Keep the same path and secret from the copied address.
 
 Treat the address as a credential. If it leaks, select **Créer une nouvelle adresse** in Réglages, then copy the new address into Dokploy. The old address stops accepting requests immediately. If you change `APP_SECRET`, the existing address still accepts requests, but Relais cannot copy it anymore. Create a new address when you need to copy it again.
+
+## Configure Discord destinations
+
+Open **Destinations** and choose **Ajouter un salon**. In Discord, edit the channel and open **Integrations → Webhooks** to copy its webhook URL. Relais checks the webhook and sends a connection message before saving the destination. The webhook token is encrypted and the address is hidden after you save it.
+
+Use **Envoyer un test** to check a saved destination. If Discord refuses the address, use **Modifier** to enter a replacement. A blank address keeps the existing webhook.
 
 ## Storage durability
 

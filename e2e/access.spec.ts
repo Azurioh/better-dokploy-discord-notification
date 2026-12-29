@@ -71,9 +71,10 @@ test("restricts access, persists appearance and logs out without CSP violations"
   await logIn({ page, password: TEST_PASSWORD });
   await expect(page).toHaveURL(`${relay.origin}/reglages`);
   await expect(page.getByRole("heading", { name: "Réglages" })).toBeVisible();
-  await expect(page.getByRole("navigation").getByRole("link")).toHaveText(
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveText([
+    "Destinations",
     "Réglages",
-  );
+  ]);
   await expect(page.getByRole("heading", { name: "Réglages" })).toHaveCSS(
     "font-size",
     page.viewportSize()?.width === 390 ? "26px" : "34px",

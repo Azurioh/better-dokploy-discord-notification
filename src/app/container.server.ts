@@ -6,12 +6,21 @@ import { LogIn } from "@/features/auth/application/log-in.use-case";
 import { LogOut } from "@/features/auth/application/log-out.use-case";
 import { DrizzleAuthRepository } from "@/features/auth/infrastructure/drizzle-auth.repository.server";
 import { scryptPasswordHasher } from "@/features/auth/infrastructure/scrypt-password-hasher.server";
+import { AddDestination } from "@/features/destinations/application/add-destination.use-case";
+import { DeleteDestination } from "@/features/destinations/application/delete-destination.use-case";
+import { ListDestinations } from "@/features/destinations/application/list-destinations.use-case";
+import { TestDestination } from "@/features/destinations/application/test-destination.use-case";
+import { UpdateDestination } from "@/features/destinations/application/update-destination.use-case";
+import { DrizzleDestinationRepository } from "@/features/destinations/infrastructure/drizzle-destination.repository.server";
 import { GetConnection } from "@/features/intake/application/get-connection.use-case";
 import { ReceiveMessage } from "@/features/intake/application/receive-message.use-case";
 import { ReplaceIntakeAddress } from "@/features/intake/application/replace-intake-address.use-case";
 import { RevealIntakeAddress } from "@/features/intake/application/reveal-intake-address.use-case";
 import { DrizzleIntakeRepository } from "@/features/intake/infrastructure/drizzle-intake.repository.server";
 import { openDatabase } from "@/shared/db/database.server";
+import { ControlledDiscordGateway } from "@/shared/discord/controlled-discord-gateway.server";
+import { identifyDestinationToken } from "@/shared/discord/destination-token.server";
+import { HttpDiscordGateway } from "@/shared/discord/http-discord-gateway.server";
 import { systemClock } from "@/shared/providers/clock";
 import { hashToken, randomToken } from "@/shared/providers/random.server";
 
@@ -47,6 +56,20 @@ function createContainer() {
   };
   const intakeRepository = new DrizzleIntakeRepository(database.db);
   const box = createSecretBox(config.APP_SECRET);
+  const destinationRepository = new DrizzleDestinationRepository(database.db);
+  const destinationDependencies = {
+    repository: destinationRepository,
+    gateway: new ControlledDiscordGateway({
+      db: database.db,
+      clock: systemClock,
+      transport: new HttpDiscordGateway(),
+      sendingPaused: config.SENDING_PAUSED,
+      identifyCredential: (credential) =>
+        identifyDestinationToken({ credential, decrypt: box.decrypt }),
+    }),
+    secrets: box,
+    clock: systemClock,
+  };
   const address = {
     repository: intakeRepository,
     origin: config.APP_URL,
@@ -63,6 +86,14 @@ function createContainer() {
   };
   return {
     database,
+    addDestination: new AddDestination(destinationDependencies),
+    updateDestination: new UpdateDestination(destinationDependencies),
+    deleteDestination: new DeleteDestination(destinationRepository),
+    testDestination: new TestDestination(destinationDependencies),
+    listDestinations: new ListDestinations({
+      repository: destinationRepository,
+      timeZone: config.TZ,
+    }),
     checkSession: new CheckSession(dependencies),
     logIn: new LogIn(dependencies),
     logOut: new LogOut(dependencies),

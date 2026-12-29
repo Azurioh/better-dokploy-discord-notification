@@ -13,6 +13,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Masked Dokploy setup, live test status, and intake address copying and replacement in Réglages.
 - Chromium checks against the production build at desktop and phone widths.
 
+- Discord destination management with encrypted webhook tokens, direct tests, and delivery status.
+
 ### Changed
 
 - The health endpoint now checks SQLite availability.
