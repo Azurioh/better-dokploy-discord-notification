@@ -16,7 +16,7 @@ const STOP_TIMEOUT_MS = 3_000;
 type Server = {
   origin: string;
   dataDir: string;
-  restart(password: string): Promise<void>;
+  restart(password: string, sendingPaused?: boolean): Promise<void>;
 };
 
 async function freePort(): Promise<number> {
@@ -88,15 +88,18 @@ export const test = base.extend<{ relay: Server; publicOrigin: string | null }>(
       const origin = `http://${HOST}:${port}`;
       const dataDir = await mkdtemp(join(tmpdir(), "relais-browser-"));
       let child: ChildProcess | undefined;
-      async function restart(password: string) {
+      async function restart(password: string, sendingPaused?: boolean) {
         await stop(child);
         child = spawn(process.execPath, [".output/server/index.mjs"], {
-          env: testEnvironment({
-            port,
-            dataDir,
-            password,
-            appUrl: publicOrigin ?? origin,
-          }),
+          env: {
+            ...testEnvironment({
+              port,
+              dataDir,
+              password,
+              appUrl: publicOrigin ?? origin,
+            }),
+            SENDING_PAUSED: sendingPaused ? "true" : "false",
+          },
           stdio: ["ignore", "ignore", "inherit"],
         });
         await waitForHealth({ child, origin });

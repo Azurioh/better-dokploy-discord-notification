@@ -55,7 +55,11 @@ Open **Règles** to create, edit, activate, or delete a rule. Choose the events 
 
 Select **Choisir un salon par défaut** to forward a message when no active rule matches. Choose **Aucun** to keep unmatched messages without forwarding them.
 
-Set `SENDING_PAUSED=true` to pause outbound Discord requests and leave incoming notifications unprocessed until sending resumes.
+## Follow activity
+
+Open **Activité** to see incoming Dokploy notifications and the state of their Discord deliveries. **Échecs** shows messages with a failed Discord delivery. Open a message to see its deliveries, the payload stored for each channel, and the original Dokploy notification. Use **Renvoyer** beside a failed delivery to queue the stored payload again. The failure remains visible while the retry is in progress. If the recipient changed, Relais asks you to confirm the new channel. If Discord refused the webhook address, use **Remplacer l’adresse** to open the destinations page.
+
+Set `SENDING_PAUSED=true` to pause outbound Discord requests and leave incoming notifications unprocessed until sending resumes. While paused, **Abandonner les envois en attente** in **Activité** discards queued deliveries and unprocessed notifications.
 
 ## Delivery guarantees
 

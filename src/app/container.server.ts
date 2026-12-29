@@ -1,6 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { INTAKE_SECRET_PURPOSE } from "@/app/boot.server";
 import { getConfig } from "@/app/config.server";
+import { AbandonWaiting } from "@/features/activity/application/abandon-waiting.use-case";
+import { GetMessageDetail } from "@/features/activity/application/get-message-detail.use-case";
+import { ListActivity } from "@/features/activity/application/list-activity.use-case";
+import { abandonWaiting } from "@/features/activity/infrastructure/drizzle-abandon-waiting.server";
+import { DrizzleActivityReader } from "@/features/activity/infrastructure/drizzle-activity.reader.server";
 import { CheckSession } from "@/features/auth/application/check-session.use-case";
 import { LogIn } from "@/features/auth/application/log-in.use-case";
 import { LogOut } from "@/features/auth/application/log-out.use-case";
@@ -77,6 +82,12 @@ function toDate(timestamp: number): Date {
 function createContainer() {
   const config = getConfig();
   const database = openDatabase(config.DATA_DIR);
+  const activity = {
+    sendingPaused: config.SENDING_PAUSED,
+    reader: new DrizzleActivityReader(database.db),
+    clock: systemClock,
+    timeZone: config.TZ,
+  };
   const repository = new DrizzleAuthRepository(database.db);
   const dependencies = {
     repository,
@@ -142,6 +153,12 @@ function createContainer() {
   };
   return {
     database,
+    listActivity: new ListActivity(activity),
+    abandonWaiting: new AbandonWaiting({
+      ...activity,
+      abandon: (now) => abandonWaiting({ db: database.db, now }),
+    }),
+    getMessageDetail: new GetMessageDetail(activity),
     resendDelivery: new ResendDelivery({
       sendingPaused: config.SENDING_PAUSED,
       repository: new DrizzleDeliveryRepository(database.db, (credential) =>
