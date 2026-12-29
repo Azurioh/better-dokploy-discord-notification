@@ -11,6 +11,7 @@ import { DeleteDestination } from "@/features/destinations/application/delete-de
 import { ListDestinations } from "@/features/destinations/application/list-destinations.use-case";
 import { TestDestination } from "@/features/destinations/application/test-destination.use-case";
 import { UpdateDestination } from "@/features/destinations/application/update-destination.use-case";
+import { DestinationError } from "@/features/destinations/domain/errors";
 import { DrizzleDestinationRepository } from "@/features/destinations/infrastructure/drizzle-destination.repository.server";
 import { GetConnection } from "@/features/intake/application/get-connection.use-case";
 import { ReceiveMessage } from "@/features/intake/application/receive-message.use-case";
@@ -27,13 +28,20 @@ import { DrizzlePersonRepository } from "@/features/people/infrastructure/drizzl
 import { ResendDelivery } from "@/features/relay/application/resend-delivery.use-case";
 import { DrizzleDeliveryRepository } from "@/features/relay/infrastructure/drizzle-delivery.repository.server";
 import { DeleteRule } from "@/features/rules/application/delete-rule.use-case";
+import { GetRuleEditor } from "@/features/rules/application/get-rule-editor.use-case";
+import { ListRules } from "@/features/rules/application/list-rules.use-case";
+import type { RuleTestTransport } from "@/features/rules/application/ports";
 import { SaveRule } from "@/features/rules/application/save-rule.use-case";
+import { SendRuleTest } from "@/features/rules/application/send-rule-test.use-case";
 import { SetDefaultDestination } from "@/features/rules/application/set-default-destination.use-case";
 import { ToggleRule } from "@/features/rules/application/toggle-rule.use-case";
 import { DrizzleRuleRepository } from "@/features/rules/infrastructure/drizzle-rule.repository.server";
+import { DrizzleRuleReader } from "@/features/rules/infrastructure/drizzle-rule-reader.server";
 import { openDatabase } from "@/shared/db/database.server";
 import { ControlledDiscordGateway } from "@/shared/discord/controlled-discord-gateway.server";
 import { identifyDestinationToken } from "@/shared/discord/destination-token.server";
+import type { FailureCode } from "@/shared/discord/discord-gateway";
+import { failureMessages } from "@/shared/discord/failure-messages";
 import { HttpDiscordGateway } from "@/shared/discord/http-discord-gateway.server";
 import { systemClock } from "@/shared/providers/clock";
 import { hashToken, randomToken } from "@/shared/providers/random.server";
@@ -58,6 +66,14 @@ function matchesDigest({
   );
 }
 
+function isFailureCode(code: string): code is FailureCode {
+  return Object.hasOwn(failureMessages, code);
+}
+
+function toDate(timestamp: number): Date {
+  return new Date(timestamp);
+}
+
 function createContainer() {
   const config = getConfig();
   const database = openDatabase(config.DATA_DIR);
@@ -72,6 +88,7 @@ function createContainer() {
   const box = createSecretBox(config.APP_SECRET);
   const destinationRepository = new DrizzleDestinationRepository(database.db);
   const personRepository = new DrizzlePersonRepository(database.db);
+  const ruleReader = new DrizzleRuleReader({ db: database.db, toDate });
   const ruleRepository = new DrizzleRuleRepository(database.db);
   const destinationDependencies = {
     repository: destinationRepository,
@@ -85,6 +102,29 @@ function createContainer() {
     }),
     secrets: box,
     clock: systemClock,
+  };
+  const ruleTestTransport: RuleTestTransport = {
+    async send({ id, message }) {
+      const { gateway } = destinationDependencies;
+      const test = new TestDestination({
+        ...destinationDependencies,
+        gateway: {
+          inspect: (address) => gateway.inspect(address),
+          send: ({ address }) => gateway.send({ address, message }),
+        },
+      });
+      try {
+        return await test.execute({ id });
+      } catch (error) {
+        if (error instanceof DestinationError) {
+          const { code } = error;
+          if (code === "destination_not_found" || isFailureCode(code)) {
+            return { status: "failed", code };
+          }
+        }
+        throw error;
+      }
+    },
   };
   const address = {
     repository: intakeRepository,
@@ -108,6 +148,19 @@ function createContainer() {
         identifyDestinationToken({ credential, decrypt: box.decrypt }),
       ),
       clock: systemClock,
+    }),
+    getRuleEditor: new GetRuleEditor({
+      reader: ruleReader,
+      clock: systemClock,
+      toDate,
+      timeZone: config.TZ,
+    }),
+    listRules: new ListRules(ruleReader),
+    sendRuleTest: new SendRuleTest({
+      reader: ruleReader,
+      transport: ruleTestTransport,
+      toDate,
+      timeZone: config.TZ,
     }),
     saveRule: new SaveRule({ repository: ruleRepository, clock: systemClock }),
     deleteRule: new DeleteRule(ruleRepository),
