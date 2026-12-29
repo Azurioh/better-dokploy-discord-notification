@@ -1,65 +1,131 @@
 # Relais
 
-Relais is a self-hosted relay that stores Dokploy notifications in SQLite, evaluates routing rules, and delivers messages to Discord webhooks. Owners can configure and test destinations through the password-protected French interface.
+Relais receives native Dokploy notifications and sends them to Discord channels using your routing rules. A French, password-protected interface shows what arrived and where it went. Relais runs as one container with one SQLite volume.
 
-## Getting started
+## Screenshots
 
-Use Node.js 26 or newer and the pnpm version pinned in `package.json`.
+![Activity history in dark mode, with delivery status for fictional projects](docs/screenshots/activity.png)
+![Rule editor in dark mode, with a production filter and live Discord preview](docs/screenshots/rule-editor.png)
+![Activity history on a phone in light mode, with the bottom navigation visible](docs/screenshots/phone.png)
+
+## Quick start
+
+From a checkout of this repository, create your local settings file.
 
 ```sh
-pnpm install --frozen-lockfile
+umask 077
 cp .env.example .env
+openssl rand -hex 32
 ```
 
-Set `APP_PASSWORD` and `APP_SECRET` in `.env`. You can generate the encryption secret with this command.
+Set `APP_SECRET` to the generated value and choose a strong, unique `APP_PASSWORD`. Save `APP_SECRET` in your password manager. The volume backup does not include it. If you lose it, you must enter your Discord webhook addresses again.
 
 ```sh
-node -p 'require("node:crypto").randomBytes(32).toString("base64url")'
+docker build --tag relais:local .
+docker volume create relais-data
+docker run --detach --name relais --publish 127.0.0.1:3000:3000 \
+  --env-file .env --env DATA_DIR=/data \
+  --mount type=volume,source=relais-data,target=/data relais:local
 ```
 
-| Variable       | Value                                                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_URL`      | Required public HTTP or HTTPS origin, without a path. Use the HTTPS origin if a proxy terminates TLS.                             |
-| `APP_PASSWORD` | Required owner password with at least 12 characters. Changing it revokes existing sessions at the next start.                     |
-| `APP_SECRET`   | Required encryption secret with at least 32 characters. Keep it outside the database volume and retain it across restarts.        |
-| `DATA_DIR`     | Directory containing `relais.db`. Defaults to `./data`.                                                                           |
-| `TZ`           | IANA time zone. Defaults to `Europe/Paris`.                                                                                       |
-| `PORT`         | Listening port. Defaults to `3000`. Set it in the shell environment or use `pnpm dev --port` to change the Vite development port. |
+Open [Relais on localhost](http://localhost:3000) and sign in. The published port is loopback-only. For remote access, put Relais behind an HTTPS reverse proxy and set `APP_URL` to the public HTTPS origin.
 
-Start development with `pnpm dev`, then open the local app at the origin in `APP_URL`. To serve the production build, run `pnpm build` and `pnpm start` from the project directory. Keep the `drizzle/` directory alongside the build so startup can apply migrations.
+## Install on Dokploy
 
-With a reverse proxy, configure it to append the client address as the final entry in `X-Forwarded-For`. Relais uses that entry to apply the per-client login limit.
+1. Create an **Application** in a project environment. In **Settings → Source**, select a Git provider, this repository, your deployment branch and the root build path `/`. Under **Settings → Build → Build Type**, choose **Dockerfile** and set its path to `Dockerfile`. [Applications](https://docs.dokploy.com/docs/core/applications) · [Build Type](https://docs.dokploy.com/docs/core/applications/build-type)
+2. In **Settings → Volumes → Volumes/Mounts**, add a **Volume Mount** named `relais-data` with mount path `/data`. In **Environment**, set `APP_URL`, `APP_PASSWORD`, and `APP_SECRET` as shown below. Generate and store the secret as in Quick start. Use the runtime environment fields for credentials and leave **Create .env file** off. [Volumes and Swarm settings](https://docs.dokploy.com/docs/core/applications/advanced) · [Environment variables](https://docs.dokploy.com/docs/core/variables)
+3. In **Settings → Networking → Domains**, add your domain with container port **3000**, **HTTPS** enabled and a valid certificate. Set `APP_URL` to that exact HTTPS origin. [Domains](https://docs.dokploy.com/docs/core/domains)
+4. In **Settings → Deploy → Swarm**, use **one replica**. Set **Order** to **Stop first** in both **Update config** and **Rollback config** so only one process writes to the volume. Keep the application on the node that holds its volume. In **Health check**, paste the JSON test below. Set **Interval** to 10 seconds, **Timeout** to 3, **Start period** to 20 and **Retries** to 3. Deploy the application. [Swarm settings](https://docs.dokploy.com/docs/core/applications/advanced#swarm-settings)
 
-`GET /api/health` answers with `{"status":"ok"}` when SQLite is available and the local worker has reported activity in the last 60 seconds. Otherwise it returns HTTP 503 with `{"status":"unavailable"}`.
+   ```json
+   ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => { process.exit(r.ok ? 0 : 1); }).catch(() => { process.exit(1); })"]
+   ```
 
-## Connect Dokploy
+5. Open Relais over HTTPS. In **Réglages**, select **Copier l’adresse**. In Dokploy, open **Settings → Notifications → Add notification**, choose **Discord**, paste the exact address into **Webhook URL** and select the events you want. Click **Test** and check **Réglages** for the receipt, then save the notification. Treat the copied address as a credential. If it leaks, select **Créer une nouvelle adresse** and replace it in Dokploy. [Notifications](https://docs.dokploy.com/docs/core/overview) · [Discord provider](https://docs.dokploy.com/docs/core/discord)
 
-1. Sign in to Relais, open **Réglages** and select **Copier l’adresse**.
-2. In Dokploy, open **Settings → Notifications → Add Notification** and choose the **Discord** provider.
-3. Paste the copied address into **Webhook URL** and tick every event.
-4. Select **Test Notification**. The test should appear in **Réglages** within a few seconds.
+In Relais, add a Discord webhook under **Destinations → Ajouter un salon**, then create a rule in **Règles** or choose a default destination. **Activité** shows arrivals and deliveries, including failures you can resend.
 
-Use the exact address so Dokploy can post without a redirect. Optionally, when both services run on the same server and share the Dokploy network, use `http://<service name>:3000/api/webhooks/dokploy/<secret>`. Keep the same path and secret from the copied address.
+## Configuration
 
-Treat the address as a credential. If it leaks, select **Créer une nouvelle adresse** in Réglages, then copy the new address into Dokploy. The old address stops accepting requests immediately. If you change `APP_SECRET`, the existing address still accepts requests, but Relais cannot copy it anymore. Create a new address when you need to copy it again.
+| Variable         | Value                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`        | Required origin without a path. Use HTTPS for a public domain and `http://localhost:3000` for Quick start.                      |
+| `APP_PASSWORD`   | Required owner password of 12 or more characters. Changing it invalidates existing sessions on restart.                         |
+| `APP_SECRET`     | Required encryption secret of 32 or more characters. Preserve it across updates and store it separately from the volume backup. |
+| `DATA_DIR`       | Directory containing `relais.db`. Defaults to `/data` in the image and `./data` for local development.                          |
+| `TZ`             | IANA time zone for displayed dates and times, `Europe/Paris` by default.                                                        |
+| `PORT`           | Listening port, `3000` by default. Keep 3000 for the Dokploy settings above.                                                    |
+| `HOST`           | Listen address, set to `0.0.0.0` by the image.                                                                                  |
+| `SENDING_PAUSED` | Set to `true` for restore reconciliation. Defaults to `false`.                                                                  |
+| `NODE_ENV`       | Node.js environment, set to `production` by the image.                                                                          |
 
-## Configure Discord destinations
+Set your reverse proxy to append the client address as the final entry in `X-Forwarded-For`. Relais uses that entry for per-client login throttling. `GET /api/health` returns HTTP 200 when SQLite and the local worker are healthy, or 503 otherwise.
 
-Open **Destinations** and choose **Ajouter un salon**. In Discord, edit the channel and open **Integrations → Webhooks** to copy its webhook URL. Relais checks the webhook and sends a connection message before saving the destination. The webhook token is encrypted and the address is hidden after you save it.
+## Update
 
-Use **Envoyer un test** to check a saved destination. If Discord refuses the address, use **Modifier** to enter a replacement. A blank address keeps the existing webhook.
+Back up the volume and keep the same `APP_SECRET`. On Dokploy, select the revision in **Settings → Source** and redeploy. For the Quick start installation, check out the desired revision and rebuild with the same `docker build` command. Then recreate the container using its current `/data` volume.
 
-## Route notifications with rules
+```sh
+RELAIS_VOLUME=$(docker container inspect --format '{{range .Mounts}}{{if and (eq .Type "volume") (eq .Destination "/data")}}{{.Name}}{{end}}{{end}}' relais) &&
+  test -n "$RELAIS_VOLUME" &&
+  docker stop relais &&
+  docker rm relais &&
+  docker run --detach --name relais --publish 127.0.0.1:3000:3000 \
+    --env-file .env --env DATA_DIR=/data \
+    --mount "type=volume,source=$RELAIS_VOLUME,target=/data" relais:local
+```
 
-Open **Règles** to create, edit, activate, or delete a rule. Choose the events and situations to send, add optional conditions, and select the channels and mentions. The editor previews the Discord message and shows which of the last ten Dokploy messages match the draft's event and conditions. Relay-detected situations are excluded from that count. Use **Envoyer un test** to check the draft in its selected channels. The test shows mentions without notifying anyone and does not appear in activity.
+Relais applies pending migrations at startup. Verify `/api/health` and sign in after updating.
 
-Select **Choisir un salon par défaut** to forward a message when no active rule matches. Choose **Aucun** to keep unmatched messages without forwarding them.
+## Back up and restore
 
-## Follow activity
+SQLite runs in WAL mode. Stop Relais before copying the whole volume, including any SQLite sidecar files. In Dokploy, use **Settings → Volume backups** with **Stop service during backup** enabled. Keep `APP_SECRET` in separate secure storage. [Dokploy volume backups](https://docs.dokploy.com/docs/core/volume-backups)
 
-Open **Activité** to see incoming Dokploy notifications and the state of their Discord deliveries. **Échecs** shows messages with a failed Discord delivery. Open a message to see its deliveries, the payload stored for each channel, and the original Dokploy notification. Use **Renvoyer** beside a failed delivery to queue the stored payload again. The failure remains visible while the retry is in progress. If the recipient changed, Relais asks you to confirm the new channel. If Discord refused the webhook address, use **Remplacer l’adresse** to open the destinations page.
+For the Quick start installation, archive the volume mounted by the stopped container. A successful archive replaces `relais-data.tar.gz`.
 
-Set `SENDING_PAUSED=true` to pause outbound Discord requests and leave incoming notifications unprocessed until sending resumes. While paused, **Abandonner les envois en attente** in **Activité** discards queued deliveries and unprocessed notifications.
+```sh
+umask 077
+docker stop relais &&
+  docker run --rm --volumes-from relais:ro \
+    relais:local tar -C /data -czf - . > relais-data.tar.gz.new &&
+  mv relais-data.tar.gz.new relais-data.tar.gz
+docker start relais
+```
+
+To restore in Dokploy, stop Relais and open **Settings → Volume backups → Restore**. Enter a new, unused volume name for each restore. In **Volumes/Mounts**, mount that restored volume at `/data`. Edit the **Volume** field of your backup job to select the restored volume for subsequent backups. [Dokploy restore process](https://docs.dokploy.com/docs/core/volume-backups#restore-process)
+
+For Quick start, stop Relais and restore the whole archive into a new volume with a generated name. Keep the name and use the same shell for the restart command.
+
+```sh
+docker stop relais &&
+  RESTORED_VOLUME=$(docker volume create) &&
+  docker run --rm --interactive --mount "type=volume,source=$RESTORED_VOLUME,target=/data" \
+    relais:local tar -C /data -xzf - < relais-data.tar.gz &&
+  docker rm relais &&
+  printf 'Restored volume: %s\n' "$RESTORED_VOLUME"
+```
+
+Before starting Relais on the restored volume, set `SENDING_PAUSED=true` in the Dokploy environment or the Quick start `.env` file. The archive may contain receipts and deliveries that already reached Discord after the backup. Paused mode prevents Relais from replaying them during verification.
+
+Use the original `APP_SECRET` and deploy the paused application in Dokploy. For Quick start, recreate the container from the restored volume after extraction succeeds.
+
+```sh
+test -n "$RESTORED_VOLUME" &&
+  docker run --detach --name relais --publish 127.0.0.1:3000:3000 \
+    --env-file .env --env DATA_DIR=/data \
+    --mount "type=volume,source=$RESTORED_VOLUME,target=/data" relais:local
+```
+
+Check `/api/health`, sign in, and verify Activity and the destinations. Check Discord before deciding whether to keep any pending work. In **Activité**, choose **Abandonner les envois en attente** and confirm to discard every pending delivery and unprocessed receipt while preserving the history. This also discards work received while paused up to the confirmation. Once you are ready to resume, set `SENDING_PAUSED=false` and recreate the container with the restored volume or redeploy. Keep the old volume until you have verified the restore.
+
+## Known limits
+
+- Dokploy sends no notification for failed application redeployments, Compose redeployments, or preview deployments.
+- Dokploy includes the environment name only on successes. A failure before that environment’s first successful deployment has no environment name.
+- Backup size is available only for Dokploy’s own backups. Volume backups carry the job name instead of the application name.
+- Server threshold alerts stopped in Dokploy v0.31.13.
+- Dokploy does not retry failed notification requests. Notifications sent while Relais is down are lost, including during its own redeployment and volume backups.
+- Relais keeps every message. The database grows until you manage its storage.
 
 ## Delivery guarantees
 
@@ -80,12 +146,12 @@ Relais checks for silence in each backup series once a minute. Two recent backup
 
 If the worker misses more than 10 minutes of checks, Relais starts a fresh observation period on restart. This gives it 26 hours to observe incoming backups before raising an alert based on silence.
 
-## Manage people and roles
+## Development
 
-Open **Personnes**, choose **Personne** or **Rôle**, and give the entry a display name. Enable Developer Mode in Discord to copy the user or role ID. The directory preserves the full ID and reserves the built-in mentions `@everyone` and `@here`. Use **Modifier** to edit or delete an entry. Relais protects entries referenced by a rule from deletion.
+Use Node.js 26 and the pnpm version pinned in `package.json`. Run `pnpm install --frozen-lockfile`, set up `.env` as in Quick start and launch `pnpm dev`. For a local production build, run `pnpm build` and `pnpm start` with `drizzle/` beside `.output/`. See [Contributing](CONTRIBUTING.md) for verification and screenshot commands.
 
 ## Licence
 
-Relais is licensed under the [MIT License](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for bundled fonts.
+Relais uses the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licences.
 
-Relais is independent of Dokploy and Discord.
+Relais is not affiliated with Dokploy or Discord.

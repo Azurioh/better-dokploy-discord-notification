@@ -11,9 +11,12 @@ pnpm typecheck
 pnpm test
 pnpm exec playwright install chromium
 pnpm test:e2e
+shellcheck scripts/smoke-test-image.sh
 ```
 
 The build generates the route tree required by the type check. Use `pnpm format` to apply formatting, and `pnpm start` to serve the build locally. Browser tests build and run the production server with isolated temporary SQLite files and test credentials at desktop and phone widths.
+
+Run `pnpm screenshots` to refresh the three README screenshots from fictional data. Keep each PNG under 300 KB. CI builds and smoke-tests the container without publishing it.
 
 Generate schema migrations with `pnpm exec drizzle-kit generate --name schema-update` and review the generated SQL. The server applies pending migrations at startup.
 

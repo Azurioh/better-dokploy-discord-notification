@@ -16,7 +16,8 @@
     "format": "biome check --write .",
     "typecheck": "tsc -p .",
     "test": "vitest run",
-    "test:e2e": "pnpm build && playwright test"
+    "test:e2e": "pnpm build && playwright test --grep-invert @screenshots",
+    "screenshots": "pnpm build && playwright test screens.spec.ts --project=desktop --grep @screenshots"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.1",
@@ -33,6 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@babel/parser": "^8.1.9",
     "@babel/types": "^8.1.8",
     "@biomejs/biome": "^2.6.12",

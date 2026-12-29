@@ -4,8 +4,14 @@
 !pnpm-workspace.yaml
 !tsconfig.json
 !vite.config.ts
+!LICENSE
+!THIRD_PARTY_NOTICES.md
 !src/
 !src/**
+!server/
+!server/**
+!drizzle/
+!drizzle/**
 src/routeTree.gen.ts
 **/*.test.*
 **/*.spec.*
