@@ -1,6 +1,6 @@
 # Relais
 
-Relais is a self-hosted project for relaying Dokploy notifications to Discord. The current build provides password access, a French settings page for light, dark and automatic appearance, and a SQLite health check. Notification processing is still in development.
+Relais is a self-hosted project for relaying Dokploy notifications to Discord. The current build provides password access, a French settings page for light, dark and automatic appearance, a SQLite health check, and durable intake of Dokploy notifications. Notification processing is still in development.
 
 ## Getting started
 
