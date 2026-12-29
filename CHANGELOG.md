@@ -10,6 +10,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Owner login with throttling, password rotation, persistent sessions, and CSRF protection.
 - A French application shell with light, dark, and automatic appearance settings.
 - A secret intake endpoint that stores Dokploy notifications and records connection tests.
+- Masked Dokploy setup, live test status, and intake address copying and replacement in Réglages.
 - Chromium checks against the production build at desktop and phone widths.
 
 ### Changed

@@ -32,6 +32,17 @@ With a reverse proxy, configure it to append the client address as the final ent
 
 `GET /api/health` answers with `{"status":"ok"}` when SQLite is available and `{"status":"unavailable"}` with HTTP 503 when the query fails.
 
+## Connect Dokploy
+
+1. Sign in to Relais, open **Réglages** and select **Copier l’adresse**.
+2. In Dokploy, open **Settings → Notifications → Add Notification** and choose the **Discord** provider.
+3. Paste the copied address into **Webhook URL** and tick every event.
+4. Select **Test Notification**. The test should appear in **Réglages** within a few seconds.
+
+Use the exact address so Dokploy can post without a redirect. Optionally, when both services run on the same server and share the Dokploy network, use `http://<service name>:3000/api/webhooks/dokploy/<secret>`. Keep the same path and secret from the copied address.
+
+Treat the address as a credential. If it leaks, select **Créer une nouvelle adresse** in Réglages, then copy the new address into Dokploy. The old address stops accepting requests immediately. If you change `APP_SECRET`, the existing address still accepts requests, but Relais cannot copy it anymore. Create a new address when you need to copy it again.
+
 ## Storage durability
 
 SQLite uses WAL with `synchronous=NORMAL`. Committed transactions survive when the Relais process stops unexpectedly. A host crash or power loss can roll back recent transactions, lose acknowledged receipts, or restore a pending delivery that Discord already received.

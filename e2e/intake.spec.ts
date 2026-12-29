@@ -158,3 +158,157 @@ test("keeps neighbouring and non-matching webhook paths behind the session gate"
     );
   }
 });
+
+test("keeps the address masked, copies it on demand and validates the Dokploy test without a reload", async ({
+  page,
+  request,
+  relay,
+  context,
+}) => {
+  const secret = intakeSecret(relay);
+  const oldAddress = `${relay.origin}${INTAKE_PATH}/${secret}`;
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(`${relay.origin}/connexion`);
+  await page.getByLabel("Mot de passe").fill(TEST_PASSWORD);
+  await page.getByLabel("Mot de passe").press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Connecter Dokploy" }),
+  ).toBeVisible();
+
+  const [query, settings] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname.startsWith("/_serverFn/") &&
+        response.request().method() === "GET",
+    ),
+    page.reload(),
+  ]);
+  expect((await settings?.text())?.includes(secret)).toBe(false);
+  expect((await query.text()).includes(secret)).toBe(false);
+  await expect(page.getByText("En attente du test de Dokploy")).toBeVisible();
+  expect((await page.content()).includes(secret)).toBe(false);
+
+  const revealRequest = page.waitForRequest(
+    (request) =>
+      new URL(request.url()).pathname.startsWith("/_serverFn/") &&
+      request.method() === "POST",
+  );
+  await page.getByRole("button", { name: "Copier l’adresse" }).click();
+  const reveal = await revealRequest;
+  await expect(
+    page.getByRole("button", { name: "Adresse copiée" }),
+  ).toBeVisible();
+  const address = await page.evaluate(() => navigator.clipboard.readText());
+  expect(address === oldAddress).toBe(true);
+  expect((await page.content()).includes(secret)).toBe(false);
+
+  const headers = { origin: relay.origin, "x-tsr-serverfn": "true" };
+  const withoutSession = await request.post(reveal.url(), { headers });
+  expect(withoutSession.status()).toBe(401);
+  expect((await withoutSession.text()).includes(secret)).toBe(false);
+  const crossOrigin = await page.request.post(reveal.url(), {
+    headers: { ...headers, origin: "https://other.invalid" },
+  });
+  expect(crossOrigin.status()).toBe(403);
+  expect((await crossOrigin.text()).includes(secret)).toBe(false);
+
+  const delivered = await request.post(address, {
+    data: DOKPLOY_PAYLOADS.test,
+    maxRedirects: 0,
+  });
+  expect(delivered.status()).toBe(204);
+  const received = page.getByText(
+    /Test reçu aujourd’hui à \d{2}:\d{2}, tout fonctionne/,
+  );
+  await expect(received).toBeVisible({ timeout: 8_000 });
+  await expect(received.locator("span")).toHaveClass(/bg-success/);
+
+  await page
+    .getByRole("button", { name: "Créer une nouvelle adresse" })
+    .click();
+  await expect(
+    page.getByText(
+      "L’ancienne adresse cessera de fonctionner aussitôt. Remplace-la dans Dokploy.",
+    ),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Annuler" }).click();
+  expect((await request.post(address, { maxRedirects: 0 })).status()).toBe(204);
+  await page
+    .getByRole("button", { name: "Créer une nouvelle adresse" })
+    .click();
+  await page
+    .getByRole("button", { name: "Créer une nouvelle adresse" })
+    .click();
+  await expect(
+    page.getByText("Nouvelle adresse créée.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText("En attente du test de Dokploy")).toBeVisible();
+  expect((await request.post(address, { maxRedirects: 0 })).status()).toBe(404);
+
+  await page.getByRole("button", { name: "Copier l’adresse" }).click();
+  await expect(
+    page.getByRole("button", { name: "Adresse copiée" }),
+  ).toBeVisible();
+  const newAddress = await page.evaluate(() => navigator.clipboard.readText());
+  expect(newAddress !== oldAddress).toBe(true);
+  expect((await request.post(newAddress, { maxRedirects: 0 })).status()).toBe(
+    204,
+  );
+});
+
+test("replaces an unreadable address and offers manual copying when clipboard access is unavailable", async ({
+  page,
+  request,
+  relay,
+}) => {
+  const secret = intakeSecret(relay);
+  const oldAddress = `${relay.origin}${INTAKE_PATH}/${secret}`;
+  using database = openIntakeDatabase(relay.dataDir);
+  const inaccessible = createSecretBox(
+    "fake-rotated-encryption-key-for-browser-tests",
+  ).encrypt({
+    value: secret,
+    purpose: INTAKE_SECRET_PURPOSE,
+  });
+  database.db
+    .prepare("UPDATE relay_state SET intake_secret_encrypted = ?")
+    .run(inaccessible);
+
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  await page.goto(`${relay.origin}/connexion`);
+  await page.getByLabel("Mot de passe").fill(TEST_PASSWORD);
+  await page.getByLabel("Mot de passe").press("Enter");
+  await expect(page.getByRole("alert")).toContainText("APP_SECRET a changé");
+  await expect(
+    page.getByRole("button", { name: "Copier l’adresse" }),
+  ).toHaveCount(0);
+  expect((await request.post(oldAddress, { maxRedirects: 0 })).status()).toBe(
+    204,
+  );
+
+  await page
+    .getByRole("button", { name: "Créer une nouvelle adresse" })
+    .click();
+  await page
+    .getByRole("button", { name: "Créer une nouvelle adresse" })
+    .click();
+  await page.getByRole("button", { name: "Copier l’adresse" }).click();
+  const field = page.getByRole("textbox", {
+    name: "Adresse à copier manuellement",
+  });
+  await expect(field).toBeVisible();
+  await field.focus();
+  expect(
+    await field.evaluate(
+      (input) =>
+        input instanceof HTMLInputElement &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length,
+    ),
+  ).toBe(true);
+  const address = await field.inputValue();
+  expect(address !== oldAddress).toBe(true);
+  expect((await request.post(address, { maxRedirects: 0 })).status()).toBe(204);
+});

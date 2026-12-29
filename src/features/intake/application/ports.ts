@@ -21,3 +21,6 @@ export interface IntakeRepository {
   }): boolean;
   replace(credential: IntakeCredential): void;
 }
+
+/** Opens a stored credential, returning null when it cannot be decrypted. */
+export type OpenIntakeSecret = (encrypted: string) => string | null;
