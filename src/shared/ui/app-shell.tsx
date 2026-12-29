@@ -28,12 +28,34 @@ function DestinationIcon() {
   );
 }
 
+function PeopleIcon() {
+  return (
+    <svg
+      className="size-[22px] shrink-0 md:size-[20px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="8" r="4" />
+      <path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 5a4 4 0 0 1 0 7M19 15c2 1 3 3 3 6" />
+    </svg>
+  );
+}
+
 function Navigation() {
   return (
     <nav aria-label="Principale" className="grid grid-cols-5 md:flex md:gap-f5">
       <Link to="/destinations" className={`col-start-3 ${NAV_LINK}`}>
         <DestinationIcon />
         Destinations
+      </Link>
+      <Link to="/personnes" className={`col-start-4 ${NAV_LINK}`}>
+        <PeopleIcon />
+        Personnes
       </Link>
       <Link to="/reglages" className={`col-start-5 ${NAV_LINK}`}>
         <SettingsIcon />

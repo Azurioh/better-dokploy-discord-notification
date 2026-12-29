@@ -14,6 +14,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Chromium checks against the production build at desktop and phone widths.
 
 - Discord destination management with encrypted webhook tokens, direct tests, and delivery status.
+- A directory for Discord users and roles, with rule usage counts and protected deletion.
 
 ### Changed
 

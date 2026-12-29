@@ -49,6 +49,10 @@ Open **Destinations** and choose **Ajouter un salon**. In Discord, edit the chan
 
 Use **Envoyer un test** to check a saved destination. If Discord refuses the address, use **Modifier** to enter a replacement. A blank address keeps the existing webhook.
 
+## Manage people and roles
+
+Open **Personnes**, choose **Personne** or **Rôle**, and give the entry a display name. Enable Developer Mode in Discord to copy the user or role ID. The directory preserves the full ID and reserves the built-in mentions `@everyone` and `@here`. Use **Modifier** to edit or delete an entry. Relais protects entries referenced by a rule from deletion.
+
 ## Storage durability
 
 SQLite uses WAL with `synchronous=NORMAL`. Committed transactions survive when the Relais process stops unexpectedly. A host crash or power loss can roll back recent transactions, lose acknowledged receipts, or restore a pending delivery that Discord already received.

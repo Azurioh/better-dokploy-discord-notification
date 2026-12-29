@@ -17,6 +17,13 @@ import { ReceiveMessage } from "@/features/intake/application/receive-message.us
 import { ReplaceIntakeAddress } from "@/features/intake/application/replace-intake-address.use-case";
 import { RevealIntakeAddress } from "@/features/intake/application/reveal-intake-address.use-case";
 import { DrizzleIntakeRepository } from "@/features/intake/infrastructure/drizzle-intake.repository.server";
+import {
+  AddPerson,
+  DeletePerson,
+  ListPeople,
+  UpdatePerson,
+} from "@/features/people/application/manage-people.use-cases";
+import { DrizzlePersonRepository } from "@/features/people/infrastructure/drizzle-person.repository.server";
 import { openDatabase } from "@/shared/db/database.server";
 import { ControlledDiscordGateway } from "@/shared/discord/controlled-discord-gateway.server";
 import { identifyDestinationToken } from "@/shared/discord/destination-token.server";
@@ -57,6 +64,7 @@ function createContainer() {
   const intakeRepository = new DrizzleIntakeRepository(database.db);
   const box = createSecretBox(config.APP_SECRET);
   const destinationRepository = new DrizzleDestinationRepository(database.db);
+  const personRepository = new DrizzlePersonRepository(database.db);
   const destinationDependencies = {
     repository: destinationRepository,
     gateway: new ControlledDiscordGateway({
@@ -86,6 +94,13 @@ function createContainer() {
   };
   return {
     database,
+    addPerson: new AddPerson({
+      repository: personRepository,
+      clock: systemClock,
+    }),
+    updatePerson: new UpdatePerson(personRepository),
+    deletePerson: new DeletePerson(personRepository),
+    listPeople: new ListPeople(personRepository),
     addDestination: new AddDestination(destinationDependencies),
     updateDestination: new UpdateDestination(destinationDependencies),
     deleteDestination: new DeleteDestination(destinationRepository),
