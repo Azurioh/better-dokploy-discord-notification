@@ -1,6 +1,6 @@
 # Relais
 
-Relais is a self-hosted project for relaying Dokploy notifications to Discord. The current build provides password access, a French settings page for light, dark and automatic appearance, a SQLite health check, and durable intake of Dokploy notifications. Notification processing is still in development.
+Relais is a self-hosted relay that stores Dokploy notifications in SQLite, evaluates routing rules, and delivers messages to Discord webhooks. Owners can configure and test destinations through the password-protected French interface.
 
 ## Getting started
 
@@ -30,7 +30,7 @@ Start development with `pnpm dev`, then open the local app at the origin in `APP
 
 With a reverse proxy, configure it to append the client address as the final entry in `X-Forwarded-For`. Relais uses that entry to apply the per-client login limit.
 
-`GET /api/health` answers with `{"status":"ok"}` when SQLite is available and `{"status":"unavailable"}` with HTTP 503 when the query fails.
+`GET /api/health` answers with `{"status":"ok"}` when SQLite is available and the local worker has reported activity in the last 60 seconds. Otherwise it returns HTTP 503 with `{"status":"unavailable"}`.
 
 ## Connect Dokploy
 
@@ -43,9 +43,36 @@ Use the exact address so Dokploy can post without a redirect. Optionally, when b
 
 Treat the address as a credential. If it leaks, select **Créer une nouvelle adresse** in Réglages, then copy the new address into Dokploy. The old address stops accepting requests immediately. If you change `APP_SECRET`, the existing address still accepts requests, but Relais cannot copy it anymore. Create a new address when you need to copy it again.
 
-## Storage durability
+## Configure Discord destinations
+
+Open **Destinations** and choose **Ajouter un salon**. In Discord, edit the channel and open **Integrations → Webhooks** to copy its webhook URL. Relais checks the webhook and sends a connection message before saving the destination. The webhook token is encrypted and the address is hidden after you save it.
+
+Use **Envoyer un test** to check a saved destination. If Discord refuses the address, use **Modifier** to enter a replacement. A blank address keeps the existing webhook.
+
+Set `SENDING_PAUSED=true` to pause outbound Discord requests and leave incoming notifications unprocessed until sending resumes.
+
+## Delivery guarantees
 
 SQLite uses WAL with `synchronous=NORMAL`. Committed transactions survive when the Relais process stops unexpectedly. A host crash or power loss can roll back recent transactions, lose acknowledged receipts, or restore a pending delivery that Discord already received.
+
+Relais saves each Discord payload in SQLite before sending it. Every matching rule can queue a separate delivery. The default destination receives messages that match no rule, including unrecognized notifications. Dokploy connection tests stop after intake.
+
+Pending deliveries normally survive a restart. Editing a rule leaves its queued payloads intact. Changing the recipient of a destination stops its pending deliveries. Rotating the token on the same webhook preserves them. Workers claim deliveries with a 60-second lease. After Discord confirms a delivery and Relais records its message ID, the queue never sends that delivery again.
+
+- Rate limits pause the affected webhook, or all webhooks when Discord reports a global limit. The wait does not count as a retry attempt. A rate-limited delivery expires 24 hours after it was queued.
+- Temporary Discord failures retry after approximately 5 seconds, 30 seconds, 2 minutes, 10 minutes, and 30 minutes. The delivery fails if the final retry fails.
+- A refused webhook stops further queued calls to that webhook. Replace its address before requesting a resend.
+- A lost response or a restart during a send can leave the result uncertain. Relais marks the delivery `uncertain` when it cannot confirm whether Discord received it. This stops automatic retries. Check the Discord channel before requesting a resend, since a resend can create a second message.
+
+## Late backup alerts
+
+Relais checks for silence in each backup series once a minute. Two recent backup notifications establish a daily pattern when they arrived within 26 hours of each other. After 26 hours of silence, Relais creates one late backup event and applies the same routing rules. A new backup notification starts a new observation period for that series.
+
+If the worker misses more than 10 minutes of checks, Relais starts a fresh observation period on restart. This gives it 26 hours to observe incoming backups before raising an alert based on silence.
+
+## Manage people and roles
+
+Open **Personnes**, choose **Personne** or **Rôle**, and give the entry a display name. Enable Developer Mode in Discord to copy the user or role ID. The directory preserves the full ID and reserves the built-in mentions `@everyone` and `@here`. Use **Modifier** to edit or delete an entry. Relais protects entries referenced by a rule from deletion.
 
 ## Licence
 

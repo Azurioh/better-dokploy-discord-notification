@@ -23,6 +23,10 @@ const schema = z.object({
   APP_PASSWORD: z.string().min(MIN_PASSWORD_LENGTH),
   APP_SECRET: z.string().min(MIN_SECRET_LENGTH),
   DATA_DIR: z.string().min(1).default("./data"),
+  SENDING_PAUSED: z
+    .enum(["true", "false"])
+    .prefault("false")
+    .transform((value) => value === "true"),
   TZ: z.string().refine(isTimeZone).default("Europe/Paris"),
   PORT: z
     .string()

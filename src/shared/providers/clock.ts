@@ -5,3 +5,6 @@ export interface Clock {
 
 /** Reads the current system clock. */
 export const systemClock: Clock = { now: () => Date.now() };
+
+/** Reads elapsed milliseconds from the process's monotonic clock. */
+export const monotonicClock: Clock = { now: () => performance.now() };

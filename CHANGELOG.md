@@ -13,6 +13,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Masked Dokploy setup, live test status, and intake address copying and replacement in Réglages.
 - Chromium checks against the production build at desktop and phone widths.
 
+- Discord destination management with encrypted webhook tokens, direct tests, and delivery status.
+- A directory for Discord users and roles, with rule usage counts and protected deletion.
+- Transactional rule storage, routing, and default destinations.
+- A durable Discord delivery queue with bounded retries, shared rate limits, and explicit resends.
+- Late backup alerts with an observation window that resets after a relay outage.
+
 ### Changed
 
-- The health endpoint now checks SQLite availability.
+- The health endpoint checks both SQLite availability and the local worker heartbeat.

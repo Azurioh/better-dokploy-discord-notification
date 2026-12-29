@@ -8,13 +8,56 @@ type Props = {
   mobileAction: ReactNode;
 };
 
+const NAV_LINK =
+  "flex min-h-[50px] flex-col items-center justify-center gap-f3 whitespace-nowrap text-[12px]/[16px] text-muted aria-[current=page]:font-semibold aria-[current=page]:text-link md:min-h-[44px] md:flex-row md:gap-f8 md:rounded-f8 md:px-f13 md:py-f8 md:text-[15px]/[23px] md:aria-[current=page]:bg-raised md:aria-[current=page]:text-ink";
+
+function DestinationIcon() {
+  return (
+    <svg
+      className="size-[22px] shrink-0 md:size-[20px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 12h12M12 6l6 6-6 6M21 4v16" />
+    </svg>
+  );
+}
+
+function PeopleIcon() {
+  return (
+    <svg
+      className="size-[22px] shrink-0 md:size-[20px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="8" r="4" />
+      <path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 5a4 4 0 0 1 0 7M19 15c2 1 3 3 3 6" />
+    </svg>
+  );
+}
+
 function Navigation() {
   return (
     <nav aria-label="Principale" className="grid grid-cols-5 md:flex md:gap-f5">
-      <Link
-        to="/reglages"
-        className="col-start-5 flex min-h-[50px] flex-col items-center justify-center gap-f3 px-f13 text-[12px]/[16px] font-semibold text-link md:min-h-[44px] md:flex-row md:gap-f8 md:rounded-f8 md:bg-raised md:py-f8 md:text-[15px]/[23px] md:text-ink"
-      >
+      <Link to="/destinations" className={`col-start-3 ${NAV_LINK}`}>
+        <DestinationIcon />
+        Destinations
+      </Link>
+      <Link to="/personnes" className={`col-start-4 ${NAV_LINK}`}>
+        <PeopleIcon />
+        Personnes
+      </Link>
+      <Link to="/reglages" className={`col-start-5 ${NAV_LINK}`}>
         <SettingsIcon />
         Réglages
       </Link>
