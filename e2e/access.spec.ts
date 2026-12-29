@@ -72,6 +72,7 @@ test("restricts access, persists appearance and logs out without CSP violations"
   await expect(page).toHaveURL(`${relay.origin}/reglages`);
   await expect(page.getByRole("heading", { name: "Réglages" })).toBeVisible();
   await expect(page.getByRole("navigation").getByRole("link")).toHaveText([
+    "Règles",
     "Destinations",
     "Personnes",
     "Réglages",

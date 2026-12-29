@@ -49,6 +49,24 @@ function PeopleIcon() {
 function Navigation() {
   return (
     <nav aria-label="Principale" className="grid grid-cols-5 md:flex md:gap-f5">
+      <Link to="/regles" className={`col-start-2 ${NAV_LINK}`}>
+        <svg
+          className="size-[22px] shrink-0 md:size-[20px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3" />
+          <circle cx="15" cy="6" r="2" />
+          <circle cx="9" cy="12" r="2" />
+          <circle cx="15" cy="18" r="2" />
+        </svg>
+        Règles
+      </Link>
       <Link to="/destinations" className={`col-start-3 ${NAV_LINK}`}>
         <DestinationIcon />
         Destinations
