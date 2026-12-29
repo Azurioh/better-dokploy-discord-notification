@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "start": "node .output/server/index.mjs",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
     "lint": "biome ci .",
     "format": "biome check --write .",
     "typecheck": "tsc -p .",

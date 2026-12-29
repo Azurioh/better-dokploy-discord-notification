@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getContainer } from "@/app/container.server";
 
-const HEALTH_STATUS = { status: "ok" };
+function health() {
+  try {
+    getContainer().database.sqlite.prepare("SELECT 1").get();
+    return Response.json({ status: "ok" });
+  } catch {
+    return Response.json({ status: "unavailable" }, { status: 503 });
+  }
+}
 
-/** Exposes a liveness endpoint for the running application. */
+/** Reports whether the SQLite connection can execute a query. */
 export const Route = createFileRoute("/api/health")({
-  server: {
-    handlers: {
-      GET: () => Response.json(HEALTH_STATUS),
-    },
-  },
+  server: { handlers: { GET: health } },
 });

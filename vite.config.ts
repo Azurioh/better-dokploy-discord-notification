@@ -5,6 +5,11 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [tailwind(), tanstackStart(), nitro(), viteReact()],
+  plugins: [
+    tailwind(),
+    tanstackStart(),
+    nitro({ plugins: ["./server/plugins/relay.ts"] }),
+    viteReact(),
+  ],
   resolve: { tsconfigPaths: true },
 });
