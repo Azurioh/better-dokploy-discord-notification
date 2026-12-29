@@ -6,6 +6,7 @@
       "!!dist",
       "!!src/routeTree.gen.ts",
       "!!coverage",
+      "!!drizzle/meta",
       "!!playwright-report",
       "!!test-results"
     ]

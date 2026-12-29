@@ -24,6 +24,10 @@ pnpm test
 
 Run `pnpm start` after building to serve the production build. Set `PORT` to change its listening port.
 
+## Storage durability
+
+SQLite uses WAL with `synchronous=NORMAL`. Committed transactions survive when the Relais process stops unexpectedly. A host crash or power loss can roll back recent transactions, lose acknowledged receipts, or restore a pending delivery that Discord already received.
+
 ## Licence
 
 Relais is licensed under the [MIT License](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for bundled fonts.
