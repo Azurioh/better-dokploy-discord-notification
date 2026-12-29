@@ -24,6 +24,11 @@ import {
   UpdatePerson,
 } from "@/features/people/application/manage-people.use-cases";
 import { DrizzlePersonRepository } from "@/features/people/infrastructure/drizzle-person.repository.server";
+import { DeleteRule } from "@/features/rules/application/delete-rule.use-case";
+import { SaveRule } from "@/features/rules/application/save-rule.use-case";
+import { SetDefaultDestination } from "@/features/rules/application/set-default-destination.use-case";
+import { ToggleRule } from "@/features/rules/application/toggle-rule.use-case";
+import { DrizzleRuleRepository } from "@/features/rules/infrastructure/drizzle-rule.repository.server";
 import { openDatabase } from "@/shared/db/database.server";
 import { ControlledDiscordGateway } from "@/shared/discord/controlled-discord-gateway.server";
 import { identifyDestinationToken } from "@/shared/discord/destination-token.server";
@@ -65,6 +70,7 @@ function createContainer() {
   const box = createSecretBox(config.APP_SECRET);
   const destinationRepository = new DrizzleDestinationRepository(database.db);
   const personRepository = new DrizzlePersonRepository(database.db);
+  const ruleRepository = new DrizzleRuleRepository(database.db);
   const destinationDependencies = {
     repository: destinationRepository,
     gateway: new ControlledDiscordGateway({
@@ -94,6 +100,13 @@ function createContainer() {
   };
   return {
     database,
+    saveRule: new SaveRule({ repository: ruleRepository, clock: systemClock }),
+    deleteRule: new DeleteRule(ruleRepository),
+    toggleRule: new ToggleRule({
+      repository: ruleRepository,
+      clock: systemClock,
+    }),
+    setDefaultDestination: new SetDefaultDestination(ruleRepository),
     addPerson: new AddPerson({
       repository: personRepository,
       clock: systemClock,
