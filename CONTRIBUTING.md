@@ -9,9 +9,11 @@ pnpm lint
 pnpm build
 pnpm typecheck
 pnpm test
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-The build generates the route tree required by the type check. Use `pnpm format` to apply formatting, and `pnpm start` to serve the build locally.
+The build generates the route tree required by the type check. Use `pnpm format` to apply formatting, and `pnpm start` to serve the build locally. Browser tests build and run the production server with isolated temporary SQLite files and test credentials at desktop and phone widths.
 
 Generate schema migrations with `pnpm exec drizzle-kit generate --name schema-update` and review the generated SQL. The server applies pending migrations at startup.
 
