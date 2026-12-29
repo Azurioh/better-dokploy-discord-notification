@@ -1,0 +1,399 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`relay flow through SQLite > delivers the expected payload for database_backup_failure 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 15548997,
+      "description": "\`\`\`
+Command execution failed: exit code 1
+\`\`\`",
+      "fields": [
+        {
+          "inline": true,
+          "name": "Projet",
+          "value": "my-project",
+        },
+        {
+          "inline": true,
+          "name": "Application",
+          "value": "my-postgres",
+        },
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": true,
+          "name": "Base",
+          "value": "appdb",
+        },
+      ],
+      "title": "Sauvegarde de base échouée : my-project / my-postgres",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for database_backup_success 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 5763719,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Projet",
+          "value": "my-project",
+        },
+        {
+          "inline": true,
+          "name": "Application",
+          "value": "my-postgres",
+        },
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": true,
+          "name": "Base",
+          "value": "appdb",
+        },
+      ],
+      "title": "Sauvegarde de base réussie : my-project / my-postgres",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for deployment_failure 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 15548997,
+      "description": "\`\`\`
+npm ERR! code ELIFECYCLE
+npm ERR! errno 1
+\`\`\`",
+      "fields": [
+        {
+          "inline": true,
+          "name": "Projet",
+          "value": "my-project",
+        },
+        {
+          "inline": true,
+          "name": "Application",
+          "value": "api",
+        },
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": false,
+          "name": "Lien",
+          "value": "[Ouvrir dans Dokploy](https://dokploy.example.com/project/pRoJ123?environmentId=eNv456&service=aPp789&tab=deployments)",
+        },
+      ],
+      "title": "Déploiement échoué : my-project / api",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for deployment_success 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 5763719,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Projet",
+          "value": "my-project",
+        },
+        {
+          "inline": true,
+          "name": "Application",
+          "value": "api",
+        },
+        {
+          "inline": true,
+          "name": "Environnement",
+          "value": "production",
+        },
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": false,
+          "name": "Lien",
+          "value": "[Ouvrir dans Dokploy](https://dokploy.example.com/project/pRoJ123?environmentId=eNv456&service=aPp789&tab=deployments)",
+        },
+      ],
+      "title": "Déploiement réussi : my-project / api",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for docker_cleanup 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 5763719,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": true,
+          "name": "Serveur",
+          "value": "dokploy",
+        },
+      ],
+      "title": "Nettoyage Docker",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for dokploy_backup_failure 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 15548997,
+      "description": "\`\`\`
+upload failed
+\`\`\`",
+      "fields": [
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+      ],
+      "title": "Sauvegarde de Dokploy échouée",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for dokploy_backup_success 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 5763719,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": true,
+          "name": "Taille",
+          "value": "12,4 Mo",
+        },
+      ],
+      "title": "Sauvegarde de Dokploy réussie",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for dokploy_restart 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 5763719,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+      ],
+      "title": "Redémarrage de Dokploy",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for server_threshold 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 5793266,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": true,
+          "name": "Serveur",
+          "value": "Dokploy",
+        },
+      ],
+      "title": "Alerte serveur",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for volume_backup_failure 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 15548997,
+      "description": "\`\`\`
+Command execution failed: exit code 1
+\`\`\`",
+      "fields": [
+        {
+          "inline": true,
+          "name": "Projet",
+          "value": "my-project",
+        },
+        {
+          "inline": true,
+          "name": "Application",
+          "value": "nightly-uploads",
+        },
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": true,
+          "name": "Volume",
+          "value": "uploads\\_data",
+        },
+      ],
+      "title": "Sauvegarde de volume échouée : my-project / nightly-uploads",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;
+
+exports[`relay flow through SQLite > delivers the expected payload for volume_backup_success 1`] = `
+{
+  "allowed_mentions": {
+    "parse": [],
+    "roles": [],
+    "users": [],
+  },
+  "content": "",
+  "embeds": [
+    {
+      "color": 5763719,
+      "fields": [
+        {
+          "inline": true,
+          "name": "Projet",
+          "value": "my-project",
+        },
+        {
+          "inline": true,
+          "name": "Application",
+          "value": "nightly-uploads",
+        },
+        {
+          "inline": true,
+          "name": "Heure",
+          "value": "14:32",
+        },
+        {
+          "inline": true,
+          "name": "Volume",
+          "value": "uploads\\_data",
+        },
+      ],
+      "title": "Sauvegarde de volume réussie : my-project / nightly-uploads",
+    },
+  ],
+  "username": "Dokploy",
+}
+`;

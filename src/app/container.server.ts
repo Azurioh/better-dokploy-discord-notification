@@ -24,6 +24,8 @@ import {
   UpdatePerson,
 } from "@/features/people/application/manage-people.use-cases";
 import { DrizzlePersonRepository } from "@/features/people/infrastructure/drizzle-person.repository.server";
+import { ResendDelivery } from "@/features/relay/application/resend-delivery.use-case";
+import { DrizzleDeliveryRepository } from "@/features/relay/infrastructure/drizzle-delivery.repository.server";
 import { DeleteRule } from "@/features/rules/application/delete-rule.use-case";
 import { SaveRule } from "@/features/rules/application/save-rule.use-case";
 import { SetDefaultDestination } from "@/features/rules/application/set-default-destination.use-case";
@@ -100,6 +102,13 @@ function createContainer() {
   };
   return {
     database,
+    resendDelivery: new ResendDelivery({
+      sendingPaused: config.SENDING_PAUSED,
+      repository: new DrizzleDeliveryRepository(database.db, (credential) =>
+        identifyDestinationToken({ credential, decrypt: box.decrypt }),
+      ),
+      clock: systemClock,
+    }),
     saveRule: new SaveRule({ repository: ruleRepository, clock: systemClock }),
     deleteRule: new DeleteRule(ruleRepository),
     toggleRule: new ToggleRule({
