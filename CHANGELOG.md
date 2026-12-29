@@ -6,6 +6,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Added
 
-- French landing and fallback pages, with light, dark, and automatic themes.
-- A health endpoint at `GET /api/health`.
-- Development commands, CI checks, and contribution and security guides.
+- Validated configuration and SQLite storage with startup migrations and encrypted intake credentials.
+- Owner login with throttling, password rotation, persistent sessions, and CSRF protection.
+- A French application shell with light, dark, and automatic appearance settings.
+
+### Changed
+
+- The health endpoint now checks SQLite availability.

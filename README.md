@@ -1,28 +1,36 @@
 # Relais
 
-Relais is a self-hosted project for relaying Dokploy notifications to Discord. Its goal is to let you control where Dokploy notifications appear in Discord.
+Relais is a self-hosted project for relaying Dokploy notifications to Discord. The current build provides password access, a French settings page for light, dark and automatic appearance, and a SQLite health check. Notification processing is still in development.
 
-Relais is in development, not usable yet. The current build serves a French landing page and a health endpoint at `GET /api/health`.
-
-## Development
+## Getting started
 
 Use Node.js 26 or newer and the pnpm version pinned in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev
+cp .env.example .env
 ```
 
-Open [the local app](http://localhost:3000). Run the same checks as CI before submitting a change.
+Set `APP_PASSWORD` and `APP_SECRET` in `.env`. You can generate the encryption secret with this command.
 
 ```sh
-pnpm lint
-pnpm build
-pnpm typecheck
-pnpm test
+node -p 'require("node:crypto").randomBytes(32).toString("base64url")'
 ```
 
-Run `pnpm start` after building to serve the production build. Set `PORT` to change its listening port.
+| Variable       | Value                                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`      | Required public HTTP or HTTPS origin, without a path. Use the HTTPS origin if a proxy terminates TLS.                             |
+| `APP_PASSWORD` | Required owner password with at least 12 characters. Changing it revokes existing sessions at the next start.                     |
+| `APP_SECRET`   | Required encryption secret with at least 32 characters. Keep it outside the database volume and retain it across restarts.        |
+| `DATA_DIR`     | Directory containing `relais.db`. Defaults to `./data`.                                                                           |
+| `TZ`           | IANA time zone. Defaults to `Europe/Paris`.                                                                                       |
+| `PORT`         | Listening port. Defaults to `3000`. Set it in the shell environment or use `pnpm dev --port` to change the Vite development port. |
+
+Start development with `pnpm dev`, then open the local app at the origin in `APP_URL`. To serve the production build, run `pnpm build` and `pnpm start` from the project directory. Keep the `drizzle/` directory alongside the build so startup can apply migrations.
+
+With a reverse proxy, configure it to append the client address as the final entry in `X-Forwarded-For`. Relais uses that entry to apply the per-client login limit.
+
+`GET /api/health` answers with `{"status":"ok"}` when SQLite is available and `{"status":"unavailable"}` with HTTP 503 when the query fails.
 
 ## Storage durability
 
@@ -32,4 +40,4 @@ SQLite uses WAL with `synchronous=NORMAL`. Committed transactions survive when t
 
 Relais is licensed under the [MIT License](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for bundled fonts.
 
-Not affiliated with or endorsed by Dokploy or Discord.
+Relais is independent of Dokploy and Discord.

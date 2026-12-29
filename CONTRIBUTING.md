@@ -1,6 +1,6 @@
 # Contributing to Relais
 
-Use Node.js 26 or newer and the pnpm version pinned in `package.json`. Install dependencies with `pnpm install --frozen-lockfile` and start the local server with `pnpm dev`.
+Use Node.js 26 or newer and the pnpm version pinned in `package.json`. Install dependencies with `pnpm install --frozen-lockfile`, set up a local `.env` as described in the README, and start the local server with `pnpm dev`.
 
 Run these checks before opening a pull request.
 
@@ -13,7 +13,9 @@ pnpm test
 
 The build generates the route tree required by the type check. Use `pnpm format` to apply formatting, and `pnpm start` to serve the build locally.
 
-File routes live in `src/routes` and shared UI lives in `src/shared`. Place feature code in `src/features/<feature>`, with dependencies pointing inward from presentation and infrastructure to application and domain. Features share code through `src/shared`.
+Generate schema migrations with `pnpm exec drizzle-kit generate --name schema-update` and review the generated SQL. The server applies pending migrations at startup.
+
+File routes live in `src/routes` and shared UI lives in `src/shared`. Place feature code in `src/features/<feature>`, with dependencies pointing inward from presentation and infrastructure to application and domain. Features share code through `src/shared`. Protect server functions with `requireSession`, and return typed errors with browser-safe context.
 
 Use spacing tokens for margins, padding, and gaps. The scale in pixels is 0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, and 144. Use utilities such as `p-f13` and `gap-f8`, or reference the corresponding `--spacing-f*` tokens in CSS. The architecture and spacing tests enforce these rules.
 
