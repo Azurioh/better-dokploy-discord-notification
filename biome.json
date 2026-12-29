@@ -8,7 +8,8 @@
       "!!coverage",
       "!!drizzle/meta",
       "!!playwright-report",
-      "!!test-results"
+      "!!test-results",
+      "!!docs/screenshots"
     ]
   },
   "formatter": {
