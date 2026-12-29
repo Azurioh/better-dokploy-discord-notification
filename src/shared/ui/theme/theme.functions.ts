@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
+import { getConfig } from "@/app/config.server";
+import { requireSession } from "@/app/require-session";
 import { parseTheme, themeSchema } from "@/shared/ui/theme/theme";
 
 const THEME_COOKIE = "theme";
@@ -19,6 +21,7 @@ export const readTheme = createServerFn({ method: "GET" }).handler(() =>
  * @throws If the theme preference is unsupported.
  */
 export const writeTheme = createServerFn({ method: "POST" })
+  .middleware([requireSession])
   .validator(themeSchema)
   .handler(({ data }) => {
     setCookie(THEME_COOKIE, data, {
@@ -26,5 +29,6 @@ export const writeTheme = createServerFn({ method: "POST" })
       maxAge: ONE_YEAR_IN_SECONDS,
       path: "/",
       sameSite: "lax",
+      secure: getConfig().APP_URL.startsWith("https:"),
     });
   });
